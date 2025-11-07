@@ -7,206 +7,235 @@
   <style>
     :root{--bg:#f7f4ef;--card:#fffaf3;--muted:#6b6b6b;--accent:#d9a86c}
     *{box-sizing:border-box}
-    body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#222;scroll-behavior:smooth}
-    header{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;}
-    header h1{font-size:48px;letter-spacing:4px;color:#3a2c1d;margin:0;animation:fadeIn 1.6s ease-in-out;}
-    header p{color:var(--muted);font-size:18px;margin-top:12px;animation:fadeIn 2s ease-in-out;}
-    section{max-width:1000px;margin:0 auto;padding:60px 20px;opacity:0;transform:translateY(30px);transition:all .8s ease;}
-    section.visible{opacity:1;transform:translateY(0);}
-    h2{font-size:28px;color:#3a2c1d;margin-bottom:6px;text-transform:uppercase}
-    h3{color:var(--muted);font-weight:400;margin-top:0}
-    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:24px}
-    .gallery img{width:100%;height:260px;object-fit:cover;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,0.06);transition:transform .25s ease, filter .25s ease;}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#222;scroll-behavior:smooth}
+    header{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 18px}
+    header h1{font-size:48px;letter-spacing:4px;color:#3a2c1d;margin:0;animation:fadeIn 1.4s ease-in-out}
+    header p{color:var(--muted);font-size:16px;margin-top:10px;animation:fadeIn 2s ease-in-out}
+    .audio-control{margin-top:14px}
+    section{max-width:1000px;margin:0 auto;padding:44px 20px;opacity:0;transform:translateY(30px);transition:all .7s ease}
+    section.visible{opacity:1;transform:translateY(0)}
+    h2{font-size:26px;color:#3a2c1d;margin-bottom:6px;text-transform:uppercase}
+    h3{color:var(--muted);font-weight:400;margin-top:0;font-size:15px}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+    .gallery img{width:100%;height:240px;object-fit:cover;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);transition:transform .25s ease,filter .25s ease}
     .gallery img:hover{transform:scale(1.03);filter:brightness(1.03)}
-    .cipher-section{background:#fffaf3;padding:60px 20px;text-align:center;border-top:2px solid rgba(0,0,0,0.05)}
-    .cipher-box{display:inline-block;text-align:left;max-width:640px;width:100%;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
-    pre{white-space:pre-wrap;background:#f8f5f0;padding:12px;border-radius:8px;border:1px dashed #e6dfd0;font-family:inherit}
-    input{padding:10px;border-radius:8px;border:1px solid #ddd;width:100%;margin-top:6px}
-    button{background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px;transition:transform .15s ease}
-    button:hover{opacity:0.95;transform:translateY(-2px)}
-    #result{margin-top:12px;font-weight:700;font-size:20px;color:#3a2c1d;opacity:0;transition:opacity .6s ease, transform .6s ease}
-    #result.visible{opacity:1;transform:translateY(-6px);animation:pop 0.6s ease-in-out}
-    #thanks{margin:80px 0 140px 0;text-align:center;font-size:20px;color:#3a2c1d}
+    .cipher-section{background:#fffaf3;padding:48px 20px;text-align:center;border-top:2px solid rgba(0,0,0,0.04)}
+    .cipher-box{display:inline-block;text-align:left;max-width:720px;width:100%;background:white;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    pre{white-space:pre-wrap;background:#f8f5f0;padding:12px;border-radius:8px;border:1px dashed #e6dfd0;font-family:monospace}
+    input{padding:10px;border-radius:8px;border:1px solid #ddd;width:100%;margin-top:8px}
+    button{background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:12px;transition:transform .12s ease}
+    button:hover{transform:translateY(-2px)}
+    #result{margin-top:14px;font-weight:700;font-size:20px;color:#3a2c1d;opacity:0;transition:opacity .45s ease, transform .45s ease}
+    #result.visible{opacity:1;transform:translateY(-6px);animation:pop .5s ease-in-out}
+    #finalMsg{margin:80px 0 140px 0;text-align:center;font-size:20px;color:#3a2c1d}
+    .reveal-btn{background:#a6783f;color:white;border:none;padding:12px 18px;border-radius:10px;cursor:pointer}
     @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    @keyframes pop{0%{transform:scale(.92)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
-    @media (max-width:600px){header h1{font-size:32px} .gallery img{height:180px}}
+    @keyframes pop{0%{transform:scale(.96)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+    @media (max-width:600px){header h1{font-size:32px} .gallery img{height:160px}}
   </style>
 </head>
 <body>
-  <audio id="bgAudio" src="audio/music.mp3" loop></audio>
+  <!-- Audio (put your MP3 at /audio/music.mp3 in repo) -->
+  <audio id="bgAudio" src="audio/music.mp3" preload="auto"></audio>
+
   <header>
     <h1>AVENTURAS DE RUNCHES</h1>
     <p>Nuestros recuerdos en fotos</p>
-    <div style="margin-top:18px"><button id="audioBtn" style="padding:8px 12px;border-radius:10px;border:none;background:#e6d6b8;cursor:pointer">🔊 Pausar/Play</button></div>
+    <div class="audio-control">
+      <button id="audioBtn" class="reveal-btn">🔊 Pausar/Play</button>
+    </div>
   </header>
 
+  <!-- ====== PORTUGAL (Abril 2023) ====== -->
   <section id="PORTUGAL">
-    <h2>PORTUGAL</h2>
+    <h2>Portugal</h2>
     <h3>Abril 2023</h3>
     <div class="gallery">
-      <img src="pau/PORTUGAL/0931C70D-6CDC-4EF8-A2A7-D55C3E2848B5.JPG" alt="PORTUGAL - 0931C70D-6CDC-4EF8-A2A7-D55C3E2848B5.JPG">
-      <img src="pau/PORTUGAL/710a7758-eaf6-4832-af0a-a41875334944.JPG" alt="PORTUGAL - 710a7758-eaf6-4832-af0a-a41875334944.JPG">
-      <img src="pau/PORTUGAL/IMG_3246.jpg" alt="PORTUGAL - IMG_3246.jpg">
-      <img src="pau/PORTUGAL/IMG_3356.jpg" alt="PORTUGAL - IMG_3356.jpg">
-      <img src="pau/PORTUGAL/IMG_3387.jpg" alt="PORTUGAL - IMG_3387.jpg">
-      <img src="pau/PORTUGAL/IMG_3405.jpg" alt="PORTUGAL - IMG_3405.jpg">
-      <img src="pau/PORTUGAL/IMG_3419.jpg" alt="PORTUGAL - IMG_3419.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=10ICSm0TAkdlRGKG8fQR7pIdhfiLqMje9" alt="PORTUGAL - 1">
+      <img src="https://drive.google.com/uc?export=view&id=12dbJQz9PdUket02OjKkH-Qq_B0hRv5Nv" alt="PORTUGAL - 2">
+      <img src="https://drive.google.com/uc?export=view&id=1Atvzu7oWYI6gC4lBwsX35PxGwNeucWon" alt="PORTUGAL - 3">
+      <img src="https://drive.google.com/uc?export=view&id=1PAKvbjs0UkRsjvPMKOsFcR6H3_SiFZvh" alt="PORTUGAL - 4">
+      <img src="https://drive.google.com/uc?export=view&id=1aEWCHuTYEr6vPLPMox7F5zWn4JeQv8rw" alt="PORTUGAL - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1dwveU5UlD128AASBq742z9ySunPoJXQW" alt="PORTUGAL - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1g-zc61GQCrRikgjlq8YilaBYYssA41Mh" alt="PORTUGAL - 7">
     </div>
   </section>
 
+  <!-- ====== ASTURIAS (Junio 2023) ====== -->
   <section id="ASTURIAS">
-    <h2>ASTURIAS</h2>
+    <h2>Asturias</h2>
     <h3>Junio 2023</h3>
     <div class="gallery">
-      <img src="pau/ASTURIAS/IMG_0746.jpg" alt="ASTURIAS - IMG_0746.jpg">
-      <img src="pau/ASTURIAS/IMG_0821.jpg" alt="ASTURIAS - IMG_0821.jpg">
-      <img src="pau/ASTURIAS/IMG_4500.jpg" alt="ASTURIAS - IMG_4500.jpg">
-      <img src="pau/ASTURIAS/IMG_4511.jpg" alt="ASTURIAS - IMG_4511.jpg">
-      <img src="pau/ASTURIAS/IMG_4724.jpg" alt="ASTURIAS - IMG_4724.jpg">
-      <img src="pau/ASTURIAS/IMG_4861.jpg" alt="ASTURIAS - IMG_4861.jpg">
-      <img src="pau/ASTURIAS/IMG_5037.jpg" alt="ASTURIAS - IMG_5037.jpg">
-      <img src="pau/ASTURIAS/IMG_5177.jpg" alt="ASTURIAS - IMG_5177.jpg">
-      <img src="pau/ASTURIAS/IMG_5446.jpg" alt="ASTURIAS - IMG_5446.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=13RxkLoycb_WuxJ7CtKChmJhhI2wEKYhG" alt="ASTURIAS - 1">
+      <img src="https://drive.google.com/uc?export=view&id=14ryEU9tjriuR5JOfFmKHvIeMyLDjNHcL" alt="ASTURIAS - 2">
+      <img src="https://drive.google.com/uc?export=view&id=1BE48ZeCOXLYOzJ74VqKk4O2LCR-VbxI0" alt="ASTURIAS - 3">
+      <img src="https://drive.google.com/uc?export=view&id=1QHEKHjTej1LSLKTcklcgKeYeENjqc13b" alt="ASTURIAS - 4">
+      <img src="https://drive.google.com/uc?export=view&id=1UYiYCmQSrsOrhy7ApUfZNlD-A2BCk7GL" alt="ASTURIAS - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1XJxBV7qASJwcwMqSBBkk2Gn8L6RZIePb" alt="ASTURIAS - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1eNwc6QHAO3Px2wNb8-4cTlhwv209Jcgu" alt="ASTURIAS - 7">
+      <img src="https://drive.google.com/uc?export=view&id=1i7N-tMRiddQsJ68vOnzxjPc4YcRSz_Hd" alt="ASTURIAS - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1uBxk2yvyCF45eClu_h8SRaevMD3aecbu" alt="ASTURIAS - 9">
     </div>
   </section>
 
+  <!-- ====== LANZAROTE (Febrero 2024) ====== -->
   <section id="LANZAROTE">
-    <h2>LANZAROTE</h2>
+    <h2>Lanzarote</h2>
     <h3>Febrero 2024</h3>
     <div class="gallery">
-      <img src="pau/LANZAROTE/IMG_8915.jpg" alt="LANZAROTE - IMG_8915.jpg">
-      <img src="pau/LANZAROTE/IMG_8986.jpg" alt="LANZAROTE - IMG_8986.jpg">
-      <img src="pau/LANZAROTE/IMG_9041.jpg" alt="LANZAROTE - IMG_9041.jpg">
-      <img src="pau/LANZAROTE/IMG_9053.jpg" alt="LANZAROTE - IMG_9053.jpg">
-      <img src="pau/LANZAROTE/IMG_9089.jpg" alt="LANZAROTE - IMG_9089.jpg">
-      <img src="pau/LANZAROTE/IMG_9111.jpg" alt="LANZAROTE - IMG_9111.jpg">
-      <img src="pau/LANZAROTE/IMG_9169.jpg" alt="LANZAROTE - IMG_9169.jpg">
-      <img src="pau/LANZAROTE/IMG_9318.jpg" alt="LANZAROTE - IMG_9318.jpg">
-      <img src="pau/LANZAROTE/IMG_9429.jpg" alt="LANZAROTE - IMG_9429.jpg">
-      <img src="pau/LANZAROTE/IMG_9435.jpg" alt="LANZAROTE - IMG_9435.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=1-NKm_hmWWrbuZ25VNlC67tOiCu-V6KM4" alt="LANZAROTE - 1">
+      <img src="https://drive.google.com/uc?export=view&id=183Mue5bTtM_F0au78701WS1w6bG-XlvS" alt="LANZAROTE - 2">
+      <img src="https://drive.google.com/uc?export=view&id=1Le9LbPVGrx6z8l1Cw6Xq4azBsS6LiDiU" alt="LANZAROTE - 3">
+      <img src="https://drive.google.com/uc?export=view&id=1Y4dbEqrEs885AEUqSJTn1xzSlJw_Stxw" alt="LANZAROTE - 4">
+      <img src="https://drive.google.com/uc?export=view&id=1dcJ-xIs7ZBKWh9Txy5ZFnJki821lLLGz" alt="LANZAROTE - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1hhCPf2knHTjqbu0rXFULmvDuM48aA2Fp" alt="LANZAROTE - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1rxkymN8lwX78TSnVnYQ0JeO6U-rhDEDr" alt="LANZAROTE - 7">
+      <img src="https://drive.google.com/uc?export=view&id=1xHc2i6yXcHK11Mqr6T8kCo8UjdBpR6An" alt="LANZAROTE - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1y-E7xxYvcXUEEmEI-dS8EnTsypHrRgIH" alt="LANZAROTE - 9">
+      <img src="https://drive.google.com/uc?export=view&id=1y7Kk8RfOJ1vTIr1Ak0RfX2RRgdT9RQCx" alt="LANZAROTE - 10">
     </div>
   </section>
 
+  <!-- ====== AZORES (Septiembre 2024) ====== -->
   <section id="AZORES">
-    <h2>AZORES</h2>
+    <h2>Azores</h2>
     <h3>Septiembre 2024</h3>
     <div class="gallery">
-      <img src="pau/AZORES/79B28AE0-AD6F-4550-BB1A-A43125957DCD.JPG" alt="AZORES - 79B28AE0-AD6F-4550-BB1A-A43125957DCD.JPG">
-      <img src="pau/AZORES/FullSizeRender.jpg" alt="AZORES - FullSizeRender.jpg">
-      <img src="pau/AZORES/IMG_3654.jpg" alt="AZORES - IMG_3654.jpg">
-      <img src="pau/AZORES/IMG_3712.jpg" alt="AZORES - IMG_3712.jpg">
-      <img src="pau/AZORES/IMG_3929.jpg" alt="AZORES - IMG_3929.jpg">
-      <img src="pau/AZORES/IMG_4059.jpg" alt="AZORES - IMG_4059.jpg">
-      <img src="pau/AZORES/IMG_4097.jpg" alt="AZORES - IMG_4097.jpg">
-      <img src="pau/AZORES/IMG_4152.jpg" alt="AZORES - IMG_4152.jpg">
-      <img src="pau/AZORES/IMG_4208.jpg" alt="AZORES - IMG_4208.jpg">
-      <img src="pau/AZORES/IMG_4287.jpg" alt="AZORES - IMG_4287.jpg">
-      <img src="pau/AZORES/IMG_4434.jpg" alt="AZORES - IMG_4434.jpg">
-      <img src="pau/AZORES/IMG_4563.jpg" alt="AZORES - IMG_4563.jpg">
-      <img src="pau/AZORES/IMG_4733.jpg" alt="AZORES - IMG_4733.jpg">
-      <img src="pau/AZORES/IMG_5373.jpg" alt="AZORES - IMG_5373.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=14CS22llZamFcYDW3HkDF8J7rcKEA9hwe" alt="AZORES - 1">
+      <img src="https://drive.google.com/uc?export=view&id=15P5poxiLcszoKWQ8BhiOnKo7StWLiASR" alt="AZORES - 2">
+      <img src="https://drive.google.com/uc?export=view&id=15Tt08guZ7A7MPumJ1-Ej_i2Wym1SslVK" alt="AZORES - 3">
+      <img src="https://drive.google.com/uc?export=view&id=19Bk6xo5WkcnrSN4iVLppv786V93kkHjT" alt="AZORES - 4">
+      <img src="https://drive.google.com/uc?export=view&id=19gWvN-rEKpFryL2pZnbwvX8s8N_Os3cq" alt="AZORES - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1A3yA0gQkuPnXbJ5QaS8fEQtPCkBW1Y7J" alt="AZORES - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1JMdHLgYmTLxf4N5j2geOOkJ3PA2Rw8Fc" alt="AZORES - 7">
+      <img src="https://drive.google.com/uc?export=view&id=1Q0shoN3VFvNTIfb9H9zof6Lij7BXG1sp" alt="AZORES - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1Yl1c5SP6S0is5NELquwMCO34bgqwUNxN" alt="AZORES - 9">
+      <img src="https://drive.google.com/uc?export=view&id=1_nlPaZbd4j2h4_V4MvJ1_oPi3BQkKnm1" alt="AZORES - 10">
+      <img src="https://drive.google.com/uc?export=view&id=1iOCeIrpLyq95bcchHbzt7p3cNsMJ5915" alt="AZORES - 11">
+      <img src="https://drive.google.com/uc?export=view&id=1k7AtO0g9fZOosmq3CI9aeGrXzL1T9upK" alt="AZORES - 12">
+      <img src="https://drive.google.com/uc?export=view&id=1m0A7F6crZHYTvq1gqJ9bH8Vp8zzgtV-F" alt="AZORES - 13">
+      <img src="https://drive.google.com/uc?export=view&id=1zOyX9u5qFJVrJ6IDU3T4uYaGFVOGqOmy" alt="AZORES - 14">
     </div>
   </section>
 
+  <!-- ====== BARCELONA (Abril 2025) ====== -->
   <section id="BARCELONA">
-    <h2>BARCELONA</h2>
+    <h2>Barcelona</h2>
     <h3>Abril 2025</h3>
     <div class="gallery">
-      <img src="pau/BARCELONA/6AAE0FA9-7100-49B5-8CF1-42FFAC7C25F8.JPEG" alt="BARCELONA - 6AAE0FA9-7100-49B5-8CF1-42FFAC7C25F8.JPEG">
-      <img src="pau/BARCELONA/IMG_8059.jpg" alt="BARCELONA - IMG_8059.jpg">
-      <img src="pau/BARCELONA/IMG_8075.jpg" alt="BARCELONA - IMG_8075.jpg">
-      <img src="pau/BARCELONA/IMG_8121.jpg" alt="BARCELONA - IMG_8121.jpg">
-      <img src="pau/BARCELONA/IMG_8135.jpg" alt="BARCELONA - IMG_8135.jpg">
-      <img src="pau/BARCELONA/IMG_8143.jpg" alt="BARCELONA - IMG_8143.jpg">
-      <img src="pau/BARCELONA/IMG_8269.jpg" alt="BARCELONA - IMG_8269.jpg">
-      <img src="pau/BARCELONA/IMG_8350.jpg" alt="BARCELONA - IMG_8350.jpg">
-      <img src="pau/BARCELONA/IMG_8578.jpg" alt="BARCELONA - IMG_8578.jpg">
-      <img src="pau/BARCELONA/IMG_8612.jpg" alt="BARCELONA - IMG_8612.jpg">
-      <img src="pau/BARCELONA/IMG_8805.jpg" alt="BARCELONA - IMG_8805.jpg">
-      <img src="pau/BARCELONA/IMG_8867.jpg" alt="BARCELONA - IMG_8867.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=186GEER7hR2EDqiJ5GSNkoBZnjfD5GaM_" alt="BARCELONA - 1">
+      <img src="https://drive.google.com/uc?export=view&id=1EsNpHhfJLz69K_XPr8naIk8enkoMOgfa" alt="BARCELONA - 2">
+      <img src="https://drive.google.com/uc?export=view&id=1GN5D2URt7h-S_82pqiVIPoS0Qe-jL7xt" alt="BARCELONA - 3">
+      <img src="https://drive.google.com/uc?export=view&id=1I-dFiR2D7BdC1akfHmPTxR0XEyDy6BvQ" alt="BARCELONA - 4">
+      <img src="https://drive.google.com/uc?export=view&id=1ThtF1hseEpujM06gcQHYhD_spyfb-gQt" alt="BARCELONA - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1bYF8LFXCIUi4tDQdufTK8nMdQiHci88N" alt="BARCELONA - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1bYliTUZCBQZvhH-_2ZNonNjGd0zoLZGi" alt="BARCELONA - 7">
+      <img src="https://drive.google.com/uc?export=view&id=1eQMvVVneOpzbk_oYs8pLwV15-b8SSG07" alt="BARCELONA - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1fNzBUNd2EYaw90fbccHbEDneW-IB3LAT" alt="BARCELONA - 9">
+      <img src="https://drive.google.com/uc?export=view&id=1kcwI8UD3hiEFtiy9NEli--Dq7TlKX95Y" alt="BARCELONA - 10">
+      <img src="https://drive.google.com/uc?export=view&id=1nbkXacO_Rq31agpPnvhWYxAW3VS8ILkY" alt="BARCELONA - 11">
+      <img src="https://drive.google.com/uc?export=view&id=1zqsvcag6ArpTyZhgH4V9BVqQ11EupCl_" alt="BARCELONA - 12">
     </div>
   </section>
 
+  <!-- ====== ALBUFEIRA (Agosto 2025) ====== -->
   <section id="ALBUFEIRA">
-    <h2>ALBUFEIRA</h2>
+    <h2>Albufeira</h2>
     <h3>Agosto 2025</h3>
     <div class="gallery">
-      <img src="pau/ALBUFEIRA/IMG_1236.jpg" alt="ALBUFEIRA - IMG_1236.jpg">
-      <img src="pau/ALBUFEIRA/IMG_1241.jpg" alt="ALBUFEIRA - IMG_1241.jpg">
-      <img src="pau/ALBUFEIRA/IMG_1318.jpg" alt="ALBUFEIRA - IMG_1318.jpg">
-      <img src="pau/ALBUFEIRA/IMG_1464.jpg" alt="ALBUFEIRA - IMG_1464.jpg">
-      <img src="pau/ALBUFEIRA/IMG_1615.jpg" alt="ALBUFEIRA - IMG_1615.jpg">
-      <img src="pau/ALBUFEIRA/IMG_2067.jpg" alt="ALBUFEIRA - IMG_2067.jpg">
-      <img src="pau/ALBUFEIRA/IMG_2184.jpg" alt="ALBUFEIRA - IMG_2184.jpg">
-      <img src="pau/ALBUFEIRA/IMG_2260.jpg" alt="ALBUFEIRA - IMG_2260.jpg">
-      <img src="pau/ALBUFEIRA/IMG_2365.jpg" alt="ALBUFEIRA - IMG_2365.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=1DeZyoy2IHn-_ias-o7p0IQGULezNe5E5" alt="ALBUFEIRA - 1">
+      <img src="https://drive.google.com/uc?export=view&id=1Fk9gzfnETyCZMSYkca97HToM3prs8bln" alt="ALBUFEIRA - 2">
+      <img src="https://drive.google.com/uc?export=view&id=1HYio4co_sv_VKseO1ogZdb2uKKjiu1Dd" alt="ALBUFEIRA - 3">
+      <img src="https://drive.google.com/uc?export=view&id=1OVfGm0Zw3w4ixMWkZHxK8GxeibDkgChL" alt="ALBUFEIRA - 4">
+      <img src="https://drive.google.com/uc?export=view&id=1VxF-VUuakrDHhgdL-TUBdAWWNbkJHmZu" alt="ALBUFEIRA - 5">
+      <img src="https://drive.google.com/uc?export=view&id=1ieq9M_A8c-xUBbDKTJvRbXhi5hUFlaA7" alt="ALBUFEIRA - 6">
+      <img src="https://drive.google.com/uc?export=view&id=1jC4GtBu6iC8v3n8_ch5Rw0Y8T33jvL3P" alt="ALBUFEIRA - 7">
+      <img src="https://drive.google.com/uc?export=view&id=1t9xs_Q5roGkgdYwfbJEjP-Uwm9gFpXqQ" alt="ALBUFEIRA - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1xEymU0iB4wN7VvJl5WAbNwLU5KZtkuL2" alt="ALBUFEIRA - 9">
     </div>
   </section>
 
+  <!-- ====== RUNCHETORRIS (Para siempre) ====== -->
   <section id="RUNCHETORRIS">
-    <h2>RUNCHETORRIS</h2>
+    <h2>Runchetorris ♾️</h2>
     <h3>Para siempre</h3>
     <div class="gallery">
-      <img src="pau/RUNCHETORRIS/26480cac-adca-420d-ab3b-6f1606e44f9f.jpg" alt="RUNCHETORRIS - 26480cac-adca-420d-ab3b-6f1606e44f9f.jpg">
-      <img src="pau/RUNCHETORRIS/6AC0C20F-4385-4B6A-8758-594563780CFB.jpg" alt="RUNCHETORRIS - 6AC0C20F-4385-4B6A-8758-594563780CFB.jpg">
-      <img src="pau/RUNCHETORRIS/70f71c46-a680-4909-842d-36dfd18154e2.JPG" alt="RUNCHETORRIS - 70f71c46-a680-4909-842d-36dfd18154e2.JPG">
-      <img src="pau/RUNCHETORRIS/AA3F3F48-3CF3-4CAC-99D1-AF083C485C34.JPG" alt="RUNCHETORRIS - AA3F3F48-3CF3-4CAC-99D1-AF083C485C34.JPG">
-      <img src="pau/RUNCHETORRIS/D16A410B-AE55-4DD5-A466-0B8E8F3CF7E2.JPG" alt="RUNCHETORRIS - D16A410B-AE55-4DD5-A466-0B8E8F3CF7E2.JPG">
-      <img src="pau/RUNCHETORRIS/ED9E2A39-2932-4C4C-9560-24BFC61FFFCD.JPG" alt="RUNCHETORRIS - ED9E2A39-2932-4C4C-9560-24BFC61FFFCD.JPG">
-      <img src="pau/RUNCHETORRIS/FullSizeRender.jpg" alt="RUNCHETORRIS - FullSizeRender.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_0205.jpg" alt="RUNCHETORRIS - IMG_0205.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_0208.jpg" alt="RUNCHETORRIS - IMG_0208.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_0224.jpg" alt="RUNCHETORRIS - IMG_0224.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_0440.jpg" alt="RUNCHETORRIS - IMG_0440.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_1920.jpg" alt="RUNCHETORRIS - IMG_1920.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_1948.jpg" alt="RUNCHETORRIS - IMG_1948.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_2183.jpg" alt="RUNCHETORRIS - IMG_2183.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_3110.jpg" alt="RUNCHETORRIS - IMG_3110.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_3209.jpg" alt="RUNCHETORRIS - IMG_3209.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_3905.jpg" alt="RUNCHETORRIS - IMG_3905.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_4236.jpg" alt="RUNCHETORRIS - IMG_4236.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_5373.jpg" alt="RUNCHETORRIS - IMG_5373.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_5693.jpg" alt="RUNCHETORRIS - IMG_5693.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_5783.jpg" alt="RUNCHETORRIS - IMG_5783.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_5927.jpg" alt="RUNCHETORRIS - IMG_5927.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_6158.jpg" alt="RUNCHETORRIS - IMG_6158.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_6179.jpg" alt="RUNCHETORRIS - IMG_6179.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_6297.jpg" alt="RUNCHETORRIS - IMG_6297.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_6882.jpg" alt="RUNCHETORRIS - IMG_6882.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_7328.jpg" alt="RUNCHETORRIS - IMG_7328.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_7424.jpg" alt="RUNCHETORRIS - IMG_7424.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_7752.jpg" alt="RUNCHETORRIS - IMG_7752.jpg">
-      <img src="pau/RUNCHETORRIS/IMG_9645.jpg" alt="RUNCHETORRIS - IMG_9645.jpg">
+      <img src="https://drive.google.com/uc?export=view&id=10uzVqKpvyDSBcm-WapS5ACM_w-4y9Li5" alt="RUNCHETORRIS - 1">
+      <img src="https://drive.google.com/uc?export=view&id=11hG8HzadQOvX_Q-KEiln9z2mKJNj0BNw" alt="RUNCHETORRIS - 2">
+      <img src="https://drive.google.com/uc?export=view&id=14tIvU-Vn2tKlfR1e7PRpRp4bItJZqoBf" alt="RUNCHETORRIS - 3">
+      <img src="https://drive.google.com/uc?export=view&id=15f8N9BLgYAbhm8YszBOqfIJTmH8EVKQO" alt="RUNCHETORRIS - 4">
+      <img src="https://drive.google.com/uc?export=view&id=16A9VJy2FmLj18dltHvcLyEwDXZ2SFaHl" alt="RUNCHETORRIS - 5">
+      <img src="https://drive.google.com/uc?export=view&id=16LF70mYMUZjpXSoacWJrv1PdxAI4csMI" alt="RUNCHETORRIS - 6">
+      <img src="https://drive.google.com/uc?export=view&id=16PAZbEaokm8R0zenh-aMf4pVuzRbJEkN" alt="RUNCHETORRIS - 7">
+      <img src="https://drive.google.com/uc?export=view&id=17hhEXfcj34JVMs6Byep_wasSidVWfwob" alt="RUNCHETORRIS - 8">
+      <img src="https://drive.google.com/uc?export=view&id=1AQUGQKqWT55wqAJ33LTn9sLIgcZHRmtl" alt="RUNCHETORRIS - 9">
+      <img src="https://drive.google.com/uc?export=view&id=1CubRgtZ50oRu9bec-jyyV5tATC0iso2Z" alt="RUNCHETORRIS - 10">
+      <img src="https://drive.google.com/uc?export=view&id=1EEDPn0DmybZ_TcR9sCGZ0T_I8m-TxiIx" alt="RUNCHETORRIS - 11">
+      <img src="https://drive.google.com/uc?export=view&id=1EKSPW3jQKd_fCRFl-CVYpwbd0FLzRQ18" alt="RUNCHETORRIS - 12">
+      <img src="https://drive.google.com/uc?export=view&id=1I9r4g9JxLZp1emdFLE172ne31QGTJxAq" alt="RUNCHETORRIS - 13">
+      <img src="https://drive.google.com/uc?export=view&id=1KHdSW3lAm9QvuYGDtNA4xg30FLWIiong" alt="RUNCHETORRIS - 14">
+      <img src="https://drive.google.com/uc?export=view&id=1MtkTc0LYBRa5yMgvZSVGQIoWpM7VgUOn" alt="RUNCHETORRIS - 15">
+      <img src="https://drive.google.com/uc?export=view&id=1Xv0_XNoxcpl02sxJnCgHri1uU9o9sk1U" alt="RUNCHETORRIS - 16">
+      <img src="https://drive.google.com/uc?export=view&id=1asbx7M-Gp2hrcY2BDjCY9g-kG_wStRPt" alt="RUNCHETORRIS - 17">
+      <img src="https://drive.google.com/uc?export=view&id=1eSvihdVmvDA5IVonXyI3VCU5ZNHygrq8" alt="RUNCHETORRIS - 18">
+      <img src="https://drive.google.com/uc?export=view&id=1ehKjLdaNev_IOp-2pDUrHoM_KnvB7x_o" alt="RUNCHETORRIS - 19">
+      <img src="https://drive.google.com/uc?export=view&id=1fISwxODkwSDqtZRQYBrow-YIwWBaiDhQ" alt="RUNCHETORRIS - 20">
+      <img src="https://drive.google.com/uc?export=view&id=1fO8Np6v25Qckz2tiG7HDV6UxB3LkqM1a" alt="RUNCHETORRIS - 21">
+      <img src="https://drive.google.com/uc?export=view&id=1glBx0rBx1vw7hI-M64cBfNFKNVcoKojI" alt="RUNCHETORRIS - 22">
+      <img src="https://drive.google.com/uc?export=view&id=1h-IVpnLrGbVw94WleQXREo9WuqLXsQ2V" alt="RUNCHETORRIS - 23">
+      <img src="https://drive.google.com/uc?export=view&id=1hj6Sy4y7QoIP10PeNNj-rqFjAjmK958R" alt="RUNCHETORRIS - 24">
+      <img src="https://drive.google.com/uc?export=view&id=1m4kSfo4hJKF0MfbIr2OVa-08Wi0Tm-aV" alt="RUNCHETORRIS - 25">
+      <img src="https://drive.google.com/uc?export=view&id=1n0M9bQ-DvYgXdPuzt1E1bqSOD3EbMOVW" alt="RUNCHETORRIS - 26">
+      <img src="https://drive.google.com/uc?export=view&id=1o9_Mc8PxgJXveHvoolRr1ICS-I_LgqII" alt="RUNCHETORRIS - 27">
+      <img src="https://drive.google.com/uc?export=view&id=1snN-c-gFt7CdzMI7OETVPFVFbNKwVMEk" alt="RUNCHETORRIS - 28">
+      <img src="https://drive.google.com/uc?export=view&id=1vN8VkWpcB9dGogVP78fGE5OlAsEoh2nf" alt="RUNCHETORRIS - 29">
+      <img src="https://drive.google.com/uc?export=view&id=1voq9lpmIRmc1Wd1a1SPCTiBALGxQwcwd" alt="RUNCHETORRIS - 30">
     </div>
   </section>
 
-  <section class="cipher-section">
-    <h2>La última pista</h2>
-    <p>Introduce la clave secreta para descubrir dónde está el regalo.</p>
-    <div class="cipher-box">
-      <pre id="cipherText">VF EGNEDF YFVH IF DUTPBQ</pre>
-      <input id="keyInput" placeholder="Escribe la clave...">
-      <button id="decodeBtn">Descifrar</button>
-      <div id="result"></div>
+  <!-- ====== CIFRADO FINAL ====== -->
+  <section class="cipher-section" id="cipherSection">
+    <div class="cipher-box" style="text-align:center">
+      <h2>Has llegado al final</h2>
+      <p style="color:var(--muted)">Pulsa el botón para descubrir el mensaje secreto 💌</p>
+      <div style="margin-top:12px">
+        <button id="showCipherBtn" class="reveal-btn">Descubrir el mensaje secreto 💌</button>
+      </div>
+
+      <div id="cipherArea" style="display:none;margin-top:18px;text-align:left">
+        <label style="font-size:13px;color:var(--muted);">Texto cifrado (Vigenère):</label>
+        <pre id="cipherText" style="margin-top:8px">VF EGNEDF YFVH IF DUTPBQ</pre>
+        <label style="display:block;margin-top:12px">Introduce la clave para descifrar:</label>
+        <input id="keyInput" placeholder="Escribe la clave..." />
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="decodeBtn">Descifrar</button>
+        </div>
+        <div id="result" style="margin-top:14px;font-weight:700;font-size:18px;color:#3a2c1d"></div>
+      </div>
     </div>
   </section>
 
-  <div id="thanks">Gracias por cada aventura contigo ❤️</div>
+  <div id="finalMsg">Gracias por cada aventura contigo ❤️</div>
 
   <script>
     // Intersection observer for fade-in
-    const sections=document.querySelectorAll('section');
-    const observer=new IntersectionObserver(entries=>{ entries.forEach(entry=>{ if(entry.isIntersecting) entry.target.classList.add('visible'); }); },{threshold:0.12});
-    sections.forEach(sec=>observer.observe(sec));
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, {threshold: 0.12});
+    sections.forEach(sec => observer.observe(sec));
 
     // Vigenere decode
-    function decodeVigenere(ct,key){
-      ct=ct.toUpperCase(); key=(key||'').toUpperCase().replace(/[^A-Z]/g,'');
-      if(!key) return '';
-      let res='', ki=0;
-      for(let i=0;i<ct.length;i++){
-        const c=ct.charCodeAt(i);
-        if(c>=65 && c<=90){
+    function decodeVigenere(ct, key) {
+      ct = ct.toUpperCase();
+      key = (key||'').toUpperCase().replace(/[^A-Z]/g,'');
+      if (!key) return '';
+      let res = '', ki = 0;
+      for (let i=0;i<ct.length;i++) {
+        const c = ct.charCodeAt(i);
+        if (c>=65 && c<=90) {
           const k = key.charCodeAt(ki % key.length)-65;
           const dec = ((c - 65 - k + 26) % 26)+65;
           res += String.fromCharCode(dec);
@@ -216,28 +245,52 @@
       return res;
     }
 
-    document.getElementById('decodeBtn').addEventListener('click', ()=>{
-      const key = document.getElementById('keyInput').value.trim();
-      const result = document.getElementById('result');
-      if(!key){ result.textContent='Introduce una clave.'; result.classList.remove('visible'); return; }
-      const decoded = decodeVigenere(document.getElementById('cipherText').textContent, key);
-      result.textContent = decoded;
-      result.classList.add('visible');
+    // Show cipher area on button
+    document.getElementById('showCipherBtn').addEventListener('click', () => {
+      document.getElementById('cipherArea').style.display = 'block';
+      document.getElementById('showCipherBtn').style.display = 'none';
+      // scroll into view
+      document.getElementById('cipherArea').scrollIntoView({behavior:'smooth', block:'center'});
     });
 
-    // Audio control: autoplay attempt and button
+    document.getElementById('decodeBtn').addEventListener('click', () => {
+      const key = document.getElementById('keyInput').value.trim();
+      const resEl = document.getElementById('result');
+      if (!key) { resEl.textContent = 'Introduce una clave.'; resEl.classList.remove('visible'); return; }
+      const decoded = decodeVigenere(document.getElementById('cipherText').textContent, key);
+      resEl.textContent = decoded;
+      resEl.classList.add('visible');
+    });
+
+    // Audio autoplay at open (attempt), with button to pause/play
     const audio = document.getElementById('bgAudio');
     const audioBtn = document.getElementById('audioBtn');
     let playing = false;
-    function setAudioVolume(){ try{ audio.volume = 0.12; }catch(e){} }
-    audioBtn.addEventListener('click', ()=>{
-      if(!playing){ audio.play(); playing = true; audioBtn.textContent='🔊 Pausar'; }
-      else { audio.pause(); playing = false; audioBtn.textContent='🔈 Play'; }
+
+    function setAudioVolume() {
+      try { audio.volume = 0.12; } catch(e) {}
+    }
+
+    audioBtn.addEventListener('click', () => {
+      if (!playing) { audio.play(); playing = true; audioBtn.textContent = '🔊 Pausar'; }
+      else { audio.pause(); playing = false; audioBtn.textContent = '🔈 Play'; }
     });
 
-    window.addEventListener('load', async ()=>{
+    window.addEventListener('load', async () => {
       setAudioVolume();
-      try{ audio.muted = true; await audio.play(); audio.muted = false; playing = true; audioBtn.textContent='🔊 Pausar'; audio.volume = 0.12; }catch(e){ console.log('Autoplay blocked or not possible:', e); playing = false; audioBtn.textContent='🔈 Play'; }
+      try {
+        // try a friendly autoplay: play muted then unmute (browsers may block autoplay)
+        audio.muted = true;
+        await audio.play();
+        audio.muted = false;
+        playing = true;
+        audioBtn.textContent = '🔊 Pausar';
+        audio.volume = 0.12;
+      } catch (e) {
+        // autoplay blocked
+        playing = false;
+        audioBtn.textContent = '🔈 Play';
+      }
     });
   </script>
 </body>
