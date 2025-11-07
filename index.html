@@ -5,291 +5,475 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>AVENTURAS DE RUNCHES</title>
   <style>
-    :root{--bg:#f7f4ef;--card:#fffaf3;--muted:#6b6b6b;--accent:#d9a86c}
+    :root{
+      --bg:#f7f4ef;
+      --card:#fffaf3;
+      --muted:#6b6b6b;
+      --accent:#d9a86c;
+      --text:#2b2318;
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#222;scroll-behavior:smooth}
-    header{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 18px}
-    header h1{font-size:48px;letter-spacing:4px;color:#3a2c1d;margin:0;animation:fadeIn 1.4s ease-in-out}
-    header p{color:var(--muted);font-size:16px;margin-top:10px;animation:fadeIn 2s ease-in-out}
-    .audio-control{margin-top:14px}
-    section{max-width:1000px;margin:0 auto;padding:44px 20px;opacity:0;transform:translateY(30px);transition:all .7s ease}
-    section.visible{opacity:1;transform:translateY(0)}
-    h2{font-size:26px;color:#3a2c1d;margin-bottom:6px;text-transform:uppercase}
-    h3{color:var(--muted);font-weight:400;margin-top:0;font-size:15px}
-    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
-    .gallery img{width:100%;height:240px;object-fit:cover;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);transition:transform .25s ease,filter .25s ease}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      min-height:100vh;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .container{
+      width:min(980px,98vw);
+      height:min(840px,94vh);
+      background:linear-gradient(180deg,var(--card),#fffaf7);
+      border-radius:16px;
+      box-shadow:0 20px 50px rgba(16,16,30,0.08);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      position:relative;
+    }
+
+    header.album-header{
+      padding:28px 32px;
+      text-align:center;
+      border-bottom:1px solid rgba(0,0,0,0.04);
+      background:transparent;
+    }
+    header.album-header h1{margin:0;font-size:28px;letter-spacing:3px}
+    header.album-header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+    /* slide area */
+    .slides{
+      flex:1;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, transparent, rgba(0,0,0,0.01));
+    }
+
+    .slide{
+      position:absolute;
+      inset:0;
+      padding:28px;
+      display:none;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+      justify-content:flex-start;
+    }
+    .slide.active{display:flex; animation:fadeIn .6s ease both}
+
+    .slide .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .slide h2{margin:0;font-size:22px;text-transform:uppercase;letter-spacing:1px}
+    .slide h3{margin:0;color:var(--muted);font-weight:400;font-size:13px}
+
+    .gallery{
+      margin-top:12px;
+      display:grid;
+      gap:10px;
+      grid-template-columns:repeat(3,1fr);
+      align-items:stretch;
+      flex:1;
+    }
+    .gallery img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:10px;
+      box-shadow:0 8px 22px rgba(12,12,30,0.06);
+      transition:transform .3s ease, filter .3s ease;
+    }
     .gallery img:hover{transform:scale(1.03);filter:brightness(1.03)}
-    .cipher-section{background:#fffaf3;padding:48px 20px;text-align:center;border-top:2px solid rgba(0,0,0,0.04)}
-    .cipher-box{display:inline-block;text-align:left;max-width:720px;width:100%;background:white;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
-    pre{white-space:pre-wrap;background:#f8f5f0;padding:12px;border-radius:8px;border:1px dashed #e6dfd0;font-family:monospace}
-    input{padding:10px;border-radius:8px;border:1px solid #ddd;width:100%;margin-top:8px}
-    button{background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:12px;transition:transform .12s ease}
-    button:hover{transform:translateY(-2px)}
-    #result{margin-top:14px;font-weight:700;font-size:20px;color:#3a2c1d;opacity:0;transition:opacity .45s ease, transform .45s ease}
-    #result.visible{opacity:1;transform:translateY(-6px);animation:pop .5s ease-in-out}
-    #finalMsg{margin:80px 0 140px 0;text-align:center;font-size:20px;color:#3a2c1d}
-    .reveal-btn{background:#a6783f;color:white;border:none;padding:12px 18px;border-radius:10px;cursor:pointer}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    @keyframes pop{0%{transform:scale(.96)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
-    @media (max-width:600px){header h1{font-size:32px} .gallery img{height:160px}}
+
+    /* controls */
+    .controls{
+      position:absolute;
+      right:18px;
+      top:50%;
+      transform:translateY(-50%);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .cbtn{
+      background:rgba(255,255,255,0.9);
+      border:1px solid rgba(0,0,0,0.06);
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      box-shadow:0 8px 14px rgba(0,0,0,0.06);
+    }
+    .bottom-bar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 20px;
+      border-top:1px solid rgba(0,0,0,0.04);
+      background:transparent;
+    }
+
+    .progress-dots{display:flex;gap:8px;align-items:center}
+    .dot{width:9px;height:9px;border-radius:50%;background:#e5e0da}
+    .dot.active{background:var(--accent)}
+
+    .reveal-btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+
+    /* final message styles */
+    .final-box{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      width:100%;
+      height:100%;
+      text-align:center;
+    }
+    .final-text{
+      font-size:22px;
+      color:var(--text);
+      font-weight:600;
+    }
+
+    /* cipher box */
+    .cipher-box{
+      max-width:680px;
+      width:100%;
+      background:white;
+      padding:14px;
+      border-radius:10px;
+      box-shadow:0 8px 22px rgba(0,0,0,0.06);
+      border:1px dashed #efe7db;
+    }
+    pre{white-space:pre-wrap;font-family:monospace;margin:0;background:#fbf9f6;padding:10px;border-radius:6px}
+    input[type="text"]{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-top:8px}
+
+    @media (max-width:900px){
+      .gallery{grid-template-columns:repeat(2,1fr)}
+      .container{height:92vh}
+    }
+    @media (max-width:480px){
+      .gallery{grid-template-columns:1fr}
+      header.album-header h1{font-size:20px}
+      .container{padding:12px}
+    }
+
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   </style>
 </head>
 <body>
-  <!-- Audio (put your MP3 at /audio/music.mp3 in repo) -->
-  <audio id="bgAudio" src="audio/music.mp3" preload="auto"></audio>
+  <div class="container" role="application" aria-label="Álbum Aventuras de Runches">
+    <audio id="bgAudio" src="audio/music.mp3" preload="auto"></audio>
 
-  <header>
-    <h1>AVENTURAS DE RUNCHES</h1>
-    <p>Nuestros recuerdos en fotos</p>
-    <div class="audio-control">
-      <button id="audioBtn" class="reveal-btn">🔊 Pausar/Play</button>
-    </div>
-  </header>
+    <header class="album-header">
+      <h1>AVENTURAS DE RUNCHES</h1>
+      <p>Nuestros recuerdos — deja que la presentación te lleve por los viajes</p>
+    </header>
 
-  <!-- ====== PORTUGAL (Abril 2023) ====== -->
-  <section id="PORTUGAL">
-    <h2>Portugal</h2>
-    <h3>Abril 2023</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=10ICSm0TAkdlRGKG8fQR7pIdhfiLqMje9" alt="PORTUGAL - 1">
-      <img src="https://drive.google.com/uc?export=view&id=12dbJQz9PdUket02OjKkH-Qq_B0hRv5Nv" alt="PORTUGAL - 2">
-      <img src="https://drive.google.com/uc?export=view&id=1Atvzu7oWYI6gC4lBwsX35PxGwNeucWon" alt="PORTUGAL - 3">
-      <img src="https://drive.google.com/uc?export=view&id=1PAKvbjs0UkRsjvPMKOsFcR6H3_SiFZvh" alt="PORTUGAL - 4">
-      <img src="https://drive.google.com/uc?export=view&id=1aEWCHuTYEr6vPLPMox7F5zWn4JeQv8rw" alt="PORTUGAL - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1dwveU5UlD128AASBq742z9ySunPoJXQW" alt="PORTUGAL - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1g-zc61GQCrRikgjlq8YilaBYYssA41Mh" alt="PORTUGAL - 7">
-    </div>
-  </section>
-
-  <!-- ====== ASTURIAS (Junio 2023) ====== -->
-  <section id="ASTURIAS">
-    <h2>Asturias</h2>
-    <h3>Junio 2023</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=13RxkLoycb_WuxJ7CtKChmJhhI2wEKYhG" alt="ASTURIAS - 1">
-      <img src="https://drive.google.com/uc?export=view&id=14ryEU9tjriuR5JOfFmKHvIeMyLDjNHcL" alt="ASTURIAS - 2">
-      <img src="https://drive.google.com/uc?export=view&id=1BE48ZeCOXLYOzJ74VqKk4O2LCR-VbxI0" alt="ASTURIAS - 3">
-      <img src="https://drive.google.com/uc?export=view&id=1QHEKHjTej1LSLKTcklcgKeYeENjqc13b" alt="ASTURIAS - 4">
-      <img src="https://drive.google.com/uc?export=view&id=1UYiYCmQSrsOrhy7ApUfZNlD-A2BCk7GL" alt="ASTURIAS - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1XJxBV7qASJwcwMqSBBkk2Gn8L6RZIePb" alt="ASTURIAS - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1eNwc6QHAO3Px2wNb8-4cTlhwv209Jcgu" alt="ASTURIAS - 7">
-      <img src="https://drive.google.com/uc?export=view&id=1i7N-tMRiddQsJ68vOnzxjPc4YcRSz_Hd" alt="ASTURIAS - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1uBxk2yvyCF45eClu_h8SRaevMD3aecbu" alt="ASTURIAS - 9">
-    </div>
-  </section>
-
-  <!-- ====== LANZAROTE (Febrero 2024) ====== -->
-  <section id="LANZAROTE">
-    <h2>Lanzarote</h2>
-    <h3>Febrero 2024</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=1-NKm_hmWWrbuZ25VNlC67tOiCu-V6KM4" alt="LANZAROTE - 1">
-      <img src="https://drive.google.com/uc?export=view&id=183Mue5bTtM_F0au78701WS1w6bG-XlvS" alt="LANZAROTE - 2">
-      <img src="https://drive.google.com/uc?export=view&id=1Le9LbPVGrx6z8l1Cw6Xq4azBsS6LiDiU" alt="LANZAROTE - 3">
-      <img src="https://drive.google.com/uc?export=view&id=1Y4dbEqrEs885AEUqSJTn1xzSlJw_Stxw" alt="LANZAROTE - 4">
-      <img src="https://drive.google.com/uc?export=view&id=1dcJ-xIs7ZBKWh9Txy5ZFnJki821lLLGz" alt="LANZAROTE - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1hhCPf2knHTjqbu0rXFULmvDuM48aA2Fp" alt="LANZAROTE - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1rxkymN8lwX78TSnVnYQ0JeO6U-rhDEDr" alt="LANZAROTE - 7">
-      <img src="https://drive.google.com/uc?export=view&id=1xHc2i6yXcHK11Mqr6T8kCo8UjdBpR6An" alt="LANZAROTE - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1y-E7xxYvcXUEEmEI-dS8EnTsypHrRgIH" alt="LANZAROTE - 9">
-      <img src="https://drive.google.com/uc?export=view&id=1y7Kk8RfOJ1vTIr1Ak0RfX2RRgdT9RQCx" alt="LANZAROTE - 10">
-    </div>
-  </section>
-
-  <!-- ====== AZORES (Septiembre 2024) ====== -->
-  <section id="AZORES">
-    <h2>Azores</h2>
-    <h3>Septiembre 2024</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=14CS22llZamFcYDW3HkDF8J7rcKEA9hwe" alt="AZORES - 1">
-      <img src="https://drive.google.com/uc?export=view&id=15P5poxiLcszoKWQ8BhiOnKo7StWLiASR" alt="AZORES - 2">
-      <img src="https://drive.google.com/uc?export=view&id=15Tt08guZ7A7MPumJ1-Ej_i2Wym1SslVK" alt="AZORES - 3">
-      <img src="https://drive.google.com/uc?export=view&id=19Bk6xo5WkcnrSN4iVLppv786V93kkHjT" alt="AZORES - 4">
-      <img src="https://drive.google.com/uc?export=view&id=19gWvN-rEKpFryL2pZnbwvX8s8N_Os3cq" alt="AZORES - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1A3yA0gQkuPnXbJ5QaS8fEQtPCkBW1Y7J" alt="AZORES - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1JMdHLgYmTLxf4N5j2geOOkJ3PA2Rw8Fc" alt="AZORES - 7">
-      <img src="https://drive.google.com/uc?export=view&id=1Q0shoN3VFvNTIfb9H9zof6Lij7BXG1sp" alt="AZORES - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1Yl1c5SP6S0is5NELquwMCO34bgqwUNxN" alt="AZORES - 9">
-      <img src="https://drive.google.com/uc?export=view&id=1_nlPaZbd4j2h4_V4MvJ1_oPi3BQkKnm1" alt="AZORES - 10">
-      <img src="https://drive.google.com/uc?export=view&id=1iOCeIrpLyq95bcchHbzt7p3cNsMJ5915" alt="AZORES - 11">
-      <img src="https://drive.google.com/uc?export=view&id=1k7AtO0g9fZOosmq3CI9aeGrXzL1T9upK" alt="AZORES - 12">
-      <img src="https://drive.google.com/uc?export=view&id=1m0A7F6crZHYTvq1gqJ9bH8Vp8zzgtV-F" alt="AZORES - 13">
-      <img src="https://drive.google.com/uc?export=view&id=1zOyX9u5qFJVrJ6IDU3T4uYaGFVOGqOmy" alt="AZORES - 14">
-    </div>
-  </section>
-
-  <!-- ====== BARCELONA (Abril 2025) ====== -->
-  <section id="BARCELONA">
-    <h2>Barcelona</h2>
-    <h3>Abril 2025</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=186GEER7hR2EDqiJ5GSNkoBZnjfD5GaM_" alt="BARCELONA - 1">
-      <img src="https://drive.google.com/uc?export=view&id=1EsNpHhfJLz69K_XPr8naIk8enkoMOgfa" alt="BARCELONA - 2">
-      <img src="https://drive.google.com/uc?export=view&id=1GN5D2URt7h-S_82pqiVIPoS0Qe-jL7xt" alt="BARCELONA - 3">
-      <img src="https://drive.google.com/uc?export=view&id=1I-dFiR2D7BdC1akfHmPTxR0XEyDy6BvQ" alt="BARCELONA - 4">
-      <img src="https://drive.google.com/uc?export=view&id=1ThtF1hseEpujM06gcQHYhD_spyfb-gQt" alt="BARCELONA - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1bYF8LFXCIUi4tDQdufTK8nMdQiHci88N" alt="BARCELONA - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1bYliTUZCBQZvhH-_2ZNonNjGd0zoLZGi" alt="BARCELONA - 7">
-      <img src="https://drive.google.com/uc?export=view&id=1eQMvVVneOpzbk_oYs8pLwV15-b8SSG07" alt="BARCELONA - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1fNzBUNd2EYaw90fbccHbEDneW-IB3LAT" alt="BARCELONA - 9">
-      <img src="https://drive.google.com/uc?export=view&id=1kcwI8UD3hiEFtiy9NEli--Dq7TlKX95Y" alt="BARCELONA - 10">
-      <img src="https://drive.google.com/uc?export=view&id=1nbkXacO_Rq31agpPnvhWYxAW3VS8ILkY" alt="BARCELONA - 11">
-      <img src="https://drive.google.com/uc?export=view&id=1zqsvcag6ArpTyZhgH4V9BVqQ11EupCl_" alt="BARCELONA - 12">
-    </div>
-  </section>
-
-  <!-- ====== ALBUFEIRA (Agosto 2025) ====== -->
-  <section id="ALBUFEIRA">
-    <h2>Albufeira</h2>
-    <h3>Agosto 2025</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=1DeZyoy2IHn-_ias-o7p0IQGULezNe5E5" alt="ALBUFEIRA - 1">
-      <img src="https://drive.google.com/uc?export=view&id=1Fk9gzfnETyCZMSYkca97HToM3prs8bln" alt="ALBUFEIRA - 2">
-      <img src="https://drive.google.com/uc?export=view&id=1HYio4co_sv_VKseO1ogZdb2uKKjiu1Dd" alt="ALBUFEIRA - 3">
-      <img src="https://drive.google.com/uc?export=view&id=1OVfGm0Zw3w4ixMWkZHxK8GxeibDkgChL" alt="ALBUFEIRA - 4">
-      <img src="https://drive.google.com/uc?export=view&id=1VxF-VUuakrDHhgdL-TUBdAWWNbkJHmZu" alt="ALBUFEIRA - 5">
-      <img src="https://drive.google.com/uc?export=view&id=1ieq9M_A8c-xUBbDKTJvRbXhi5hUFlaA7" alt="ALBUFEIRA - 6">
-      <img src="https://drive.google.com/uc?export=view&id=1jC4GtBu6iC8v3n8_ch5Rw0Y8T33jvL3P" alt="ALBUFEIRA - 7">
-      <img src="https://drive.google.com/uc?export=view&id=1t9xs_Q5roGkgdYwfbJEjP-Uwm9gFpXqQ" alt="ALBUFEIRA - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1xEymU0iB4wN7VvJl5WAbNwLU5KZtkuL2" alt="ALBUFEIRA - 9">
-    </div>
-  </section>
-
-  <!-- ====== RUNCHETORRIS (Para siempre) ====== -->
-  <section id="RUNCHETORRIS">
-    <h2>Runchetorris ♾️</h2>
-    <h3>Para siempre</h3>
-    <div class="gallery">
-      <img src="https://drive.google.com/uc?export=view&id=10uzVqKpvyDSBcm-WapS5ACM_w-4y9Li5" alt="RUNCHETORRIS - 1">
-      <img src="https://drive.google.com/uc?export=view&id=11hG8HzadQOvX_Q-KEiln9z2mKJNj0BNw" alt="RUNCHETORRIS - 2">
-      <img src="https://drive.google.com/uc?export=view&id=14tIvU-Vn2tKlfR1e7PRpRp4bItJZqoBf" alt="RUNCHETORRIS - 3">
-      <img src="https://drive.google.com/uc?export=view&id=15f8N9BLgYAbhm8YszBOqfIJTmH8EVKQO" alt="RUNCHETORRIS - 4">
-      <img src="https://drive.google.com/uc?export=view&id=16A9VJy2FmLj18dltHvcLyEwDXZ2SFaHl" alt="RUNCHETORRIS - 5">
-      <img src="https://drive.google.com/uc?export=view&id=16LF70mYMUZjpXSoacWJrv1PdxAI4csMI" alt="RUNCHETORRIS - 6">
-      <img src="https://drive.google.com/uc?export=view&id=16PAZbEaokm8R0zenh-aMf4pVuzRbJEkN" alt="RUNCHETORRIS - 7">
-      <img src="https://drive.google.com/uc?export=view&id=17hhEXfcj34JVMs6Byep_wasSidVWfwob" alt="RUNCHETORRIS - 8">
-      <img src="https://drive.google.com/uc?export=view&id=1AQUGQKqWT55wqAJ33LTn9sLIgcZHRmtl" alt="RUNCHETORRIS - 9">
-      <img src="https://drive.google.com/uc?export=view&id=1CubRgtZ50oRu9bec-jyyV5tATC0iso2Z" alt="RUNCHETORRIS - 10">
-      <img src="https://drive.google.com/uc?export=view&id=1EEDPn0DmybZ_TcR9sCGZ0T_I8m-TxiIx" alt="RUNCHETORRIS - 11">
-      <img src="https://drive.google.com/uc?export=view&id=1EKSPW3jQKd_fCRFl-CVYpwbd0FLzRQ18" alt="RUNCHETORRIS - 12">
-      <img src="https://drive.google.com/uc?export=view&id=1I9r4g9JxLZp1emdFLE172ne31QGTJxAq" alt="RUNCHETORRIS - 13">
-      <img src="https://drive.google.com/uc?export=view&id=1KHdSW3lAm9QvuYGDtNA4xg30FLWIiong" alt="RUNCHETORRIS - 14">
-      <img src="https://drive.google.com/uc?export=view&id=1MtkTc0LYBRa5yMgvZSVGQIoWpM7VgUOn" alt="RUNCHETORRIS - 15">
-      <img src="https://drive.google.com/uc?export=view&id=1Xv0_XNoxcpl02sxJnCgHri1uU9o9sk1U" alt="RUNCHETORRIS - 16">
-      <img src="https://drive.google.com/uc?export=view&id=1asbx7M-Gp2hrcY2BDjCY9g-kG_wStRPt" alt="RUNCHETORRIS - 17">
-      <img src="https://drive.google.com/uc?export=view&id=1eSvihdVmvDA5IVonXyI3VCU5ZNHygrq8" alt="RUNCHETORRIS - 18">
-      <img src="https://drive.google.com/uc?export=view&id=1ehKjLdaNev_IOp-2pDUrHoM_KnvB7x_o" alt="RUNCHETORRIS - 19">
-      <img src="https://drive.google.com/uc?export=view&id=1fISwxODkwSDqtZRQYBrow-YIwWBaiDhQ" alt="RUNCHETORRIS - 20">
-      <img src="https://drive.google.com/uc?export=view&id=1fO8Np6v25Qckz2tiG7HDV6UxB3LkqM1a" alt="RUNCHETORRIS - 21">
-      <img src="https://drive.google.com/uc?export=view&id=1glBx0rBx1vw7hI-M64cBfNFKNVcoKojI" alt="RUNCHETORRIS - 22">
-      <img src="https://drive.google.com/uc?export=view&id=1h-IVpnLrGbVw94WleQXREo9WuqLXsQ2V" alt="RUNCHETORRIS - 23">
-      <img src="https://drive.google.com/uc?export=view&id=1hj6Sy4y7QoIP10PeNNj-rqFjAjmK958R" alt="RUNCHETORRIS - 24">
-      <img src="https://drive.google.com/uc?export=view&id=1m4kSfo4hJKF0MfbIr2OVa-08Wi0Tm-aV" alt="RUNCHETORRIS - 25">
-      <img src="https://drive.google.com/uc?export=view&id=1n0M9bQ-DvYgXdPuzt1E1bqSOD3EbMOVW" alt="RUNCHETORRIS - 26">
-      <img src="https://drive.google.com/uc?export=view&id=1o9_Mc8PxgJXveHvoolRr1ICS-I_LgqII" alt="RUNCHETORRIS - 27">
-      <img src="https://drive.google.com/uc?export=view&id=1snN-c-gFt7CdzMI7OETVPFVFbNKwVMEk" alt="RUNCHETORRIS - 28">
-      <img src="https://drive.google.com/uc?export=view&id=1vN8VkWpcB9dGogVP78fGE5OlAsEoh2nf" alt="RUNCHETORRIS - 29">
-      <img src="https://drive.google.com/uc?export=view&id=1voq9lpmIRmc1Wd1a1SPCTiBALGxQwcwd" alt="RUNCHETORRIS - 30">
-    </div>
-  </section>
-
-  <!-- ====== CIFRADO FINAL ====== -->
-  <section class="cipher-section" id="cipherSection">
-    <div class="cipher-box" style="text-align:center">
-      <h2>Has llegado al final</h2>
-      <p style="color:var(--muted)">Pulsa el botón para descubrir el mensaje secreto 💌</p>
-      <div style="margin-top:12px">
-        <button id="showCipherBtn" class="reveal-btn">Descubrir el mensaje secreto 💌</button>
-      </div>
-
-      <div id="cipherArea" style="display:none;margin-top:18px;text-align:left">
-        <label style="font-size:13px;color:var(--muted);">Texto cifrado (Vigenère):</label>
-        <pre id="cipherText" style="margin-top:8px">VF EGNEDF YFVH IF DUTPBQ</pre>
-        <label style="display:block;margin-top:12px">Introduce la clave para descifrar:</label>
-        <input id="keyInput" placeholder="Escribe la clave..." />
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button id="decodeBtn">Descifrar</button>
+    <main class="slides" id="slidesRoot">
+      <!-- SLIDE: Portugal -->
+      <section class="slide" data-slide-index="0" id="slide-PORTUGAL">
+        <div class="head">
+          <div>
+            <h2>Portugal</h2>
+            <h3>Abril 2023</h3>
+          </div>
         </div>
-        <div id="result" style="margin-top:14px;font-weight:700;font-size:18px;color:#3a2c1d"></div>
-      </div>
-    </div>
-  </section>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=10ICSm0TAkdlRGKG8fQR7pIdhfiLqMje9" alt="PORTUGAL 1">
+          <img src="https://drive.google.com/uc?export=view&id=12dbJQz9PdUket02OjKkH-Qq_B0hRv5Nv" alt="PORTUGAL 2">
+          <img src="https://drive.google.com/uc?export=view&id=1Atvzu7oWYI6gC4lBwsX35PxGwNeucWon" alt="PORTUGAL 3">
+        </div>
+      </section>
 
-  <div id="finalMsg">Gracias por cada aventura contigo ❤️</div>
+      <!-- SLIDE: Asturias -->
+      <section class="slide" data-slide-index="1" id="slide-ASTURIAS">
+        <div class="head">
+          <div>
+            <h2>Asturias</h2>
+            <h3>Junio 2023</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=13RxkLoycb_WuxJ7CtKChmJhhI2wEKYhG" alt="ASTURIAS 1">
+          <img src="https://drive.google.com/uc?export=view&id=14ryEU9tjriuR5JOfFmKHvIeMyLDjNHcL" alt="ASTURIAS 2">
+          <img src="https://drive.google.com/uc?export=view&id=1BE48ZeCOXLYOzJ74VqKk4O2LCR-VbxI0" alt="ASTURIAS 3">
+        </div>
+      </section>
+
+      <!-- SLIDE: Lanzarote -->
+      <section class="slide" data-slide-index="2" id="slide-LANZAROTE">
+        <div class="head">
+          <div>
+            <h2>Lanzarote</h2>
+            <h3>Febrero 2024</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=1-NKm_hmWWrbuZ25VNlC67tOiCu-V6KM4" alt="LANZAROTE 1">
+          <img src="https://drive.google.com/uc?export=view&id=183Mue5bTtM_F0au78701WS1w6bG-XlvS" alt="LANZAROTE 2">
+          <img src="https://drive.google.com/uc?export=view&id=1Le9LbPVGrx6z8l1Cw6Xq4azBsS6LiDiU" alt="LANZAROTE 3">
+        </div>
+      </section>
+
+      <!-- SLIDE: Azores -->
+      <section class="slide" data-slide-index="3" id="slide-AZORES">
+        <div class="head">
+          <div>
+            <h2>Azores</h2>
+            <h3>Septiembre 2024</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=14CS22llZamFcYDW3HkDF8J7rcKEA9hwe" alt="AZORES 1">
+          <img src="https://drive.google.com/uc?export=view&id=15P5poxiLcszoKWQ8BhiOnKo7StWLiASR" alt="AZORES 2">
+          <img src="https://drive.google.com/uc?export=view&id=15Tt08guZ7A7MPumJ1-Ej_i2Wym1SslVK" alt="AZORES 3">
+        </div>
+      </section>
+
+      <!-- SLIDE: Barcelona -->
+      <section class="slide" data-slide-index="4" id="slide-BARCELONA">
+        <div class="head">
+          <div>
+            <h2>Barcelona</h2>
+            <h3>Abril 2025</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=186GEER7hR2EDqiJ5GSNkoBZnjfD5GaM_" alt="BARCELONA 1">
+          <img src="https://drive.google.com/uc?export=view&id=1EsNpHhfJLz69K_XPr8naIk8enkoMOgfa" alt="BARCELONA 2">
+          <img src="https://drive.google.com/uc?export=view&id=1GN5D2URt7h-S_82pqiVIPoS0Qe-jL7xt" alt="BARCELONA 3">
+        </div>
+      </section>
+
+      <!-- SLIDE: Albufeira -->
+      <section class="slide" data-slide-index="5" id="slide-ALBUFEIRA">
+        <div class="head">
+          <div>
+            <h2>Albufeira</h2>
+            <h3>Agosto 2025</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=1DeZyoy2IHn-_ias-o7p0IQGULezNe5E5" alt="ALBUFEIRA 1">
+          <img src="https://drive.google.com/uc?export=view&id=1Fk9gzfnETyCZMSYkca97HToM3prs8bln" alt="ALBUFEIRA 2">
+          <img src="https://drive.google.com/uc?export=view&id=1HYio4co_sv_VKseO1ogZdb2uKKjiu1Dd" alt="ALBUFEIRA 3">
+        </div>
+      </section>
+
+      <!-- SLIDE: Runchetorris (final slide before reveal) -->
+      <section class="slide" data-slide-index="6" id="slide-RUNCHETORRIS">
+        <div class="head">
+          <div>
+            <h2>Runchetorris ♾️</h2>
+            <h3>Para siempre</h3>
+          </div>
+        </div>
+        <div class="gallery">
+          <img src="https://drive.google.com/uc?export=view&id=10uzVqKpvyDSBcm-WapS5ACM_w-4y9Li5" alt="RUNCHETORRIS 1">
+          <img src="https://drive.google.com/uc?export=view&id=11hG8HzadQOvX_Q-KEiln9z2mKJNj0BNw" alt="RUNCHETORRIS 2">
+          <img src="https://drive.google.com/uc?export=view&id=14tIvU-Vn2tKlfR1e7PRpRp4bItJZqoBf" alt="RUNCHETORRIS 3">
+        </div>
+      </section>
+
+      <!-- FINAL: message + cipher (this is slide index 7) -->
+      <section class="slide" data-slide-index="7" id="slide-FINAL">
+        <div class="final-box">
+          <div class="final-text">Has llegado al final</div>
+          <div style="max-width:540px;text-align:center;color:var(--muted);margin-top:4px">
+            Pulsa el botón para ver el mensaje final y la última pista.
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:18px">
+            <button id="revealMsgBtn" class="reveal-btn">Ver mensaje final</button>
+            <button id="revealCipherBtn" class="reveal-btn" style="background:#a07e5a">Descubrir pista final</button>
+          </div>
+
+          <div id="finalMessageArea" style="display:none;margin-top:18px">
+            <div style="font-size:20px;font-weight:700">por mas aventuras juntos ❤️</div>
+          </div>
+
+          <div id="cipherArea" style="display:none;margin-top:20px; width:100%; display:flex;justify-content:center">
+            <div class="cipher-box">
+              <div style="font-weight:600;margin-bottom:8px">Mensaje cifrado (Vigenère)</div>
+              <pre id="cipherText">VF EGNEDF YFVH IF DUTPBQ</pre>
+              <label style="display:block;margin-top:10px;color:var(--muted)">Introduce la clave para descifrar:</label>
+              <input type="text" id="keyInput" placeholder="Escribe la clave..." />
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button id="decodeBtn" class="reveal-btn">Descifrar</button>
+              </div>
+              <div id="cipherResult" style="margin-top:12px;font-weight:700;color:var(--text)"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <div class="controls" aria-hidden="false">
+      <button id="prevBtn" class="cbtn" title="Anterior">⏮️</button>
+      <button id="playPauseBtn" class="cbtn" title="Pausa/Play">⏯️</button>
+      <button id="nextBtn" class="cbtn" title="Siguiente">⏭️</button>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="progress-dots" id="dots">
+        <!-- dots added by JS -->
+      </div>
+      <div style="color:var(--muted);font-size:13px">Automático • 6s por destino • Puedes avanzar manualmente</div>
+    </div>
+
+  </div>
 
   <script>
-    // Intersection observer for fade-in
-    const sections = document.querySelectorAll('section');
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add('visible');
-      });
-    }, {threshold: 0.12});
-    sections.forEach(sec => observer.observe(sec));
+    // Slides logic
+    const SLIDE_DURATION = 6000; // 6 seconds
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    let current = 0;
+    let timer = null;
+    const dotsRoot = document.getElementById('dots');
+
+    // create dots
+    for(let i=0;i<total;i++){
+      const d = document.createElement('div');
+      d.className='dot' + (i===0? ' active':'');
+      dotsRoot.appendChild(d);
+    }
+    const dots = Array.from(document.querySelectorAll('.dot'));
+
+    function showSlide(i){
+      if(i<0) i = total-1;
+      if(i>=total) i = 0;
+      slides.forEach(s=>s.classList.remove('active'));
+      slides[i].classList.add('active');
+      dots.forEach(d=>d.classList.remove('active'));
+      dots[i].classList.add('active');
+      current = i;
+    }
+
+    function nextSlide(){
+      showSlide((current+1) % total);
+    }
+    function prevSlide(){
+      showSlide((current-1+total) % total);
+    }
+
+    // autoplay
+    function startTimer(){
+      stopTimer();
+      timer = setInterval(()=>{
+        nextSlide();
+      }, SLIDE_DURATION);
+    }
+    function stopTimer(){
+      if(timer) { clearInterval(timer); timer = null; }
+    }
+
+    // initial
+    showSlide(0);
+    startTimer();
+
+    // controls
+    document.getElementById('nextBtn').addEventListener('click', ()=>{
+      nextSlide();
+      startTimer();
+    });
+    document.getElementById('prevBtn').addEventListener('click', ()=>{
+      prevSlide();
+      startTimer();
+    });
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    let paused = false;
+    playPauseBtn.addEventListener('click', ()=>{
+      if(paused){ startTimer(); playPauseBtn.textContent='⏯️'; paused=false; }
+      else { stopTimer(); playPauseBtn.textContent='⏸️'; paused=true; }
+    });
+
+    // Audio control & autoplay attempt
+    const audio = document.getElementById('bgAudio');
+    audio.volume = 0.12;
+    window.addEventListener('load', async ()=>{
+      try{
+        audio.muted = true;
+        await audio.play();
+        audio.muted = false;
+      }catch(e){
+        // autoplay blocked; user can press play in controls
+        console.log('Autoplay blocked', e);
+      }
+    });
+
+    // Final reveal & cipher logic
+    document.getElementById('revealMsgBtn').addEventListener('click', ()=>{
+      document.getElementById('finalMessageArea').style.display = 'block';
+      document.getElementById('revealMsgBtn').disabled = true;
+    });
+
+    document.getElementById('revealCipherBtn').addEventListener('click', ()=>{
+      document.getElementById('cipherArea').style.display = 'flex';
+      document.getElementById('revealCipherBtn').disabled = true;
+    });
 
     // Vigenere decode
-    function decodeVigenere(ct, key) {
+    function decodeVigenere(ct, key){
       ct = ct.toUpperCase();
       key = (key||'').toUpperCase().replace(/[^A-Z]/g,'');
-      if (!key) return '';
-      let res = '', ki = 0;
-      for (let i=0;i<ct.length;i++) {
+      if(!key) return '';
+      let res = '';
+      let ki = 0;
+      for(let i=0;i<ct.length;i++){
         const c = ct.charCodeAt(i);
-        if (c>=65 && c<=90) {
-          const k = key.charCodeAt(ki % key.length)-65;
-          const dec = ((c - 65 - k + 26) % 26)+65;
+        if(c>=65 && c<=90){
+          const k = key.charCodeAt(ki % key.length) - 65;
+          const dec = ((c - 65 - k + 26) % 26) + 65;
           res += String.fromCharCode(dec);
           ki++;
-        } else res += ct.charAt(i);
+        } else {
+          res += ct.charAt(i);
+        }
       }
       return res;
     }
 
-    // Show cipher area on button
-    document.getElementById('showCipherBtn').addEventListener('click', () => {
-      document.getElementById('cipherArea').style.display = 'block';
-      document.getElementById('showCipherBtn').style.display = 'none';
-      // scroll into view
-      document.getElementById('cipherArea').scrollIntoView({behavior:'smooth', block:'center'});
-    });
-
-    document.getElementById('decodeBtn').addEventListener('click', () => {
+    document.getElementById('decodeBtn').addEventListener('click', ()=>{
       const key = document.getElementById('keyInput').value.trim();
-      const resEl = document.getElementById('result');
-      if (!key) { resEl.textContent = 'Introduce una clave.'; resEl.classList.remove('visible'); return; }
+      const out = document.getElementById('cipherResult');
+      if(!key){ out.textContent = 'Introduce una clave.'; return; }
       const decoded = decodeVigenere(document.getElementById('cipherText').textContent, key);
-      resEl.textContent = decoded;
-      resEl.classList.add('visible');
+      out.textContent = decoded;
+      // If decoded is the expected secret, play a small sound or animate
+      if(decoded && decoded.toUpperCase().includes('EL REGALO')){
+        // brief animation
+        out.style.transition = 'transform .25s ease, opacity .4s ease';
+        out.style.transform = 'scale(1.04)';
+        out.style.opacity = '1';
+        setTimeout(()=>{ out.style.transform = ''; }, 400);
+      }
     });
 
-    // Audio autoplay at open (attempt), with button to pause/play
-    const audio = document.getElementById('bgAudio');
-    const audioBtn = document.getElementById('audioBtn');
-    let playing = false;
-
-    function setAudioVolume() {
-      try { audio.volume = 0.12; } catch(e) {}
-    }
-
-    audioBtn.addEventListener('click', () => {
-      if (!playing) { audio.play(); playing = true; audioBtn.textContent = '🔊 Pausar'; }
-      else { audio.pause(); playing = false; audioBtn.textContent = '🔈 Play'; }
-    });
-
-    window.addEventListener('load', async () => {
-      setAudioVolume();
-      try {
-        // try a friendly autoplay: play muted then unmute (browsers may block autoplay)
-        audio.muted = true;
-        await audio.play();
-        audio.muted = false;
-        playing = true;
-        audioBtn.textContent = '🔊 Pausar';
-        audio.volume = 0.12;
-      } catch (e) {
-        // autoplay blocked
-        playing = false;
-        audioBtn.textContent = '🔈 Play';
+    // Accessibility: allow keyboard arrows
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight'){ nextSlide(); startTimer(); }
+      if(e.key === 'ArrowLeft'){ prevSlide(); startTimer(); }
+      if(e.key === ' '){ // space to toggle pause
+        e.preventDefault();
+        if(paused){ startTimer(); playPauseBtn.textContent='⏯️'; paused=false; }
+        else { stopTimer(); playPauseBtn.textContent='⏸️'; paused=true; }
       }
     });
   </script>
